@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Mantém no máximo LIMITE posts agendados por canal no Buffer (Modo Advocacia).
 
+Só conta e mexe nos posts desta central (ids em nossos.json). Posts feitos
+por outras pessoas ou outras conversas são ignorados.
+
 - Se um canal tem mais que LIMITE agendados, tira do Buffer os mais distantes
   e guarda em fila.json (texto, imagens e horário ficam salvos).
 - Se tem menos, repõe com os próximos de fila.json daquele canal.
@@ -21,6 +24,7 @@ CANAIS = {
 }
 AQUI = os.path.dirname(os.path.abspath(__file__))
 FILA = os.path.join(AQUI, "fila.json")
+NOSSOS = os.path.join(AQUI, "nossos.json")  # ids dos posts que esta central agendou
 TESTE = "--teste" in sys.argv
 
 
@@ -37,14 +41,14 @@ def gql(query, variables=None):
     return d["data"]
 
 
-def agendados():
+def agendados(nossos):
     q = """query($org: OrganizationId!){ posts(input:{organizationId:$org, filter:{status:[scheduled]}}, first:100){
       edges{ node{ id dueAt channelId text assets{ __typename source }
         metadata{ __typename ... on InstagramPostMetadata{ type shouldShareToFeed } ... on FacebookPostMetadata{ type } } } } } }"""
     por = {c: [] for c in CANAIS}
     for e in gql(q, {"org": ORG})["posts"]["edges"]:
         n = e["node"]
-        if n["channelId"] in por:
+        if n["channelId"] in por and n["id"] in nossos:
             por[n["channelId"]].append(n)
     for c in por:
         por[c].sort(key=lambda n: n["dueAt"])
@@ -86,8 +90,13 @@ def apagar(pid):
 
 def main():
     fila = json.load(open(FILA)) if os.path.exists(FILA) else []
+    nossos = set(json.load(open(NOSSOS))) if os.path.exists(NOSSOS) else set()
+
+    def salvar():
+        json.dump(fila, open(FILA, "w"), ensure_ascii=False, indent=1)
+        json.dump(sorted(nossos), open(NOSSOS, "w"), indent=1)
     agora = datetime.now(timezone.utc)
-    por = agendados()
+    por = agendados(nossos)
     log = []
     for cid, nome in CANAIS.items():
         posts = por[cid]
@@ -96,8 +105,10 @@ def main():
             log.append(f"{nome}: tira do Buffer e guarda na fila {n['dueAt']} {n['text'][:40]!r}")
             if not TESTE:
                 fila.append(para_fila(n))
-                json.dump(fila, open(FILA, "w"), ensure_ascii=False, indent=1)
+                salvar()
                 apagar(n["id"])
+                nossos.discard(n["id"])
+                salvar()
         qtd = min(len(posts), LIMITE)
         # 2) abaixo do limite: repõe com os próximos da fila
         pend = sorted([f for f in fila if f["channelId"] == cid], key=lambda f: f["dueAt"])
@@ -110,15 +121,15 @@ def main():
                 continue
             log.append(f"{nome}: agenda {item['dueAt']} {item['text'][:40]!r}")
             if not TESTE:
-                criar(item)
+                nossos.add(criar(item))
                 fila.remove(item)
-                json.dump(fila, open(FILA, "w"), ensure_ascii=False, indent=1)
+                salvar()
             qtd += 1
         resta = len([f for f in fila if f["channelId"] == cid])
-        log.append(f"{nome}: {qtd} agendados, {resta} na fila")
+        log.append(f"{nome}: {qtd} agendados nossos, {resta} na fila")
     if not TESTE:
         fila.sort(key=lambda f: (f["dueAt"], f["canal"]))
-        json.dump(fila, open(FILA, "w"), ensure_ascii=False, indent=1)
+        salvar()
     print(("[TESTE] " if TESTE else "") + "\n".join(log))
 
 
