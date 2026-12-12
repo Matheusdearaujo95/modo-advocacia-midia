@@ -131,6 +131,15 @@ def main():
         fila.sort(key=lambda f: (f["dueAt"], f["canal"]))
         salvar()
     print(("[TESTE] " if TESTE else "") + "\n".join(log))
+    if not TESTE:
+        # grava fila.json e nossos.json no repo, para a próxima rodada saber o que é nosso
+        raiz = os.path.dirname(AQUI)
+        subprocess.run(["git", "-C", raiz, "add", "fila/fila.json", "fila/nossos.json"], check=True)
+        if subprocess.run(["git", "-C", raiz, "diff", "--cached", "--quiet"]).returncode:
+            hoje = datetime.now().strftime("%d/%m")
+            subprocess.run(["git", "-C", raiz, "commit", "-qm", f"Fila: reposição de {hoje}"], check=True)
+            r = subprocess.run(["git", "-C", raiz, "push", "-q", "origin", "HEAD"])
+            print("push ok" if r.returncode == 0 else "ATENÇÃO: push falhou, faça git push à mão")
 
 
 if __name__ == "__main__":
