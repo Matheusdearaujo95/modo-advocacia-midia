@@ -1,0 +1,31 @@
+[
+ {
+  "canal": "facebook",
+  "channelId": "6b16d05e5ead0a865d465ddb",
+  "dueAt": "2026-12-21T22:00:00.000Z",
+  "text": "Duas semanas de mapas de Família. Está tudo no perfil:\n\nDivórcio consensual, inventário no cartório, alimentos e execução, guarda compartilhada e o rito das ações de família.\n\nSalve os que você vai usar.\n\nQual área você quer ver em seguida? Responde aqui.\n\n#advocacia #direitodefamilia #advogadoiniciante #oab",
+  "imagens": [
+   "https://raw.githubusercontent.com/Matheusdearaujo95/modo-advocacia-midia/main/lote-02/1080x1080/20-apresentacao-mapas-familia.png"
+  ],
+  "metadata": {
+   "facebook": {
+    "type": "post"
+   }
+  }
+ },
+ {
+  "canal": "instagram",
+  "channelId": "6b16d0485ead0a865d465cf6",
+  "dueAt": "2026-12-21T22:00:00.000Z",
+  "text": "Duas semanas de mapas de Família. Está tudo no perfil:\n\nDivórcio consensual, inventário no cartório, alimentos e execução, guarda compartilhada e o rito das ações de família.\n\nSalve os que você vai usar.\n\nQual área você quer ver em seguida? Responde aqui.\n\n#advocacia #direitodefamilia #advogadoiniciante #oab",
+  "imagens": [
+   "https://raw.githubusercontent.com/Matheusdearaujo95/modo-advocacia-midia/main/lote-02/1080x1350/20-apresentacao-mapas-familia.png"
+  ],
+  "metadata": {
+   "instagram": {
+    "type": "post",
+    "shouldShareToFeed": true
+   }
+  }
+ }
+]
